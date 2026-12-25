@@ -1,0 +1,8 @@
+{
+  "terbaik": "ResNet50",
+  "konfigurasi": {
+    "MobileNetV2": "A",
+    "ResNet50": "A"
+  },
+  "uji_cepat": false
+}

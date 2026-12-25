@@ -1,0 +1,24 @@
+[server]
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Satu tampilan tetap: halaman sudah berselang-seling pita gelap dan marmer, jadi hanya tema gelap yang diatur.
+[theme]
+base = "dark"
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+headingFont = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 700, 700, 600, 600, 600]
+primaryColor = "#bacd38"
+backgroundColor = "#201c20"
+secondaryBackgroundColor = "#322e34"
+textColor = "#fef9f3"
+borderColor = "#8d8894"
+linkColor = "#bacd38"
+baseRadius = "10px"
+paddingTop = "0"
+paddingBottom = "0"

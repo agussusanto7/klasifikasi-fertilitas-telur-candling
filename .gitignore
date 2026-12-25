@@ -1,0 +1,36 @@
+# Dataset tidak diunggah ulang: lisensinya di Kaggle tertulis "Unknown".
+dataset/
+*.zip
+
+# Bobot per konfigurasi tuning; yang dipakai aplikasi disalin ke outputs/models/.
+checkpoints/
+
+# Modul, PRD, dan arsip desain dari kampus, hanya untuk pegangan lokal.
+docs/
+
+# Berkas alat bantu AI dan catatan desain, tidak dibutuhkan untuk menjalankan proyek.
+.claude/
+.agents/
+CLAUDE.md
+DESIGN.md
+anti-slop/
+
+# Lingkungan Python.
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# PDM hanya dipakai lokal (pdm run start); Streamlit Cloud membaca requirements.txt.
+pyproject.toml
+pdm.lock
+.pdm-python
+
+# Rahasia Streamlit, bila suatu saat dipakai.
+.streamlit/secrets.toml
+
+# Editor dan sistem operasi.
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

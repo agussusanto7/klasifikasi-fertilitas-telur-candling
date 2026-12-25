@@ -1,0 +1,8 @@
+Model,Konfigurasi,Lapisan dilepas,Dropout,Crop telur,Epoch,Val accuracy
+MobileNetV2,A,30,0.3,ya,16,0.9951
+MobileNetV2,B,60,0.3,ya,16,0.9788
+MobileNetV2,C,30,0.5,ya,16,0.9918
+ResNet50,A,30,0.3,ya,16,0.9984
+ResNet50,B,60,0.3,ya,16,0.9984
+ResNet50,C,30,0.5,ya,16,0.9984
+MobileNetV2,A,30,0.3,tidak,16,1.0
