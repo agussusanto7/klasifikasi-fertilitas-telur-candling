@@ -145,16 +145,34 @@ def vonis_html(nama, hasil, jelas, asli):
     peluang = "".join(
         f'<div class="{"tebakan" if p == hasil.probs.max() else ""}"><dt>{LABEL_ID[c]}</dt><dd>{persen_peluang(p)}</dd>'
         f'<span><i style="width:{p * 100:.2f}%"></i></span></div>' for c, p in urut)
-    ragu = "" if jelas and hasil.egg_found and hasil.confidence >= BATAS_YAKIN else ' class="ragu"'
+    ragu = ' class="ragu"' if perlu_dicek(hasil, jelas) else ""
     cocok = ""
     if asli:
-        cocok = f'<p class="asli">Label asli: {asli}. {"Tebakan benar." if asli == hasil.label else "Tebakan salah."}</p>'
+        benar = asli == hasil.label
+        cocok = (f'<p class="asli{"" if benar else " salah"}">Label asli {asli}. '
+                 f'<strong>{"Tebakan benar" if benar else "Tebakan salah"}</strong></p>')
     return (f'<div class="vonis"><p>{escape(nama)}</p><h4{ragu}>{hasil.label}</h4>'
             f'<dl class="peluang">{peluang}</dl>{cocok}</div>')
 
 
-def kepala_hasil(teks):
-    return f'<div class="kepala-hasil" id="hasil"><h3 class="judul">Hasil</h3><p role="status">{teks}</p></div>'
+def perlu_dicek(hasil, jelas):
+    """True bila kartu memuat peringatan: foto gelap/polos, telur tidak terdeteksi, atau keyakinan rendah."""
+    return not (jelas and hasil.egg_found and hasil.confidence >= BATAS_YAKIN)
+
+
+def rekap_html(baris):
+    """Jumlah tebakan per kelas, untuk satu nampan telur sekaligus. Hanya tampil bila fotonya lebih dari satu."""
+    if len(baris) < 2:
+        return ""
+    jumlah = [(LABEL_ID[c], sum(b["tebakan"] == LABEL_ID[c] for b in baris))
+              for c in sorted(CLASSES, key=LABEL_ID.get)]
+    jumlah.append(("Perlu dicek ulang", sum(b["_dicek"] for b in baris)))
+    return '<dl class="rekap">' + "".join(f"<div><dt>{k}</dt><dd>{n}</dd></div>" for k, n in jumlah) + "</dl>"
+
+
+def kepala_hasil(teks, rekap=""):
+    return (f'<div class="kepala-hasil" id="hasil"><h3 class="judul">Hasil</h3><p role="status">{teks}</p>'
+            f'{rekap}</div>')
 
 
 def kartu_hasil(nomor, nama, hasil, jelas, alpha, asli=None):
@@ -374,7 +392,7 @@ with halaman.container(key="performa", gap="large"):
                   'berjalan tanpa GPU.</p>')
 
         if (PATHS.figures / "kurva.png").exists():
-            gambar, teks = st.container(key="kurva").columns([1.9, 1], gap="large", vertical_alignment="center")
+            gambar, teks = st.container(key="kurva").columns([1.9, 1], gap="large")
             grafik(gambar, PATHS.figures / "kurva.png",
                    "Akurasi dan loss latih dan validasi berimpit sampai epoch terakhir pada kedua model")
             with teks:
@@ -462,8 +480,16 @@ if not hilang:
                 baris.append({"berkas": nama, "model": pilihan, "tebakan": hasil.label,
                               **{f"peluang_{LABEL_ID[c].lower()}": round(float(p), 4)
                                  for c, p in zip(CLASSES, hasil.probs)},
-                              "telur_terdeteksi": hasil.egg_found and jelas})
-            judul.html(kepala_hasil(f"{len(baris)} dari {len(masuk)} foto diperiksa dengan {pilihan}."))
+                              "telur_terdeteksi": hasil.egg_found and jelas,
+                              "_dicek": perlu_dicek(hasil, jelas), "_asli": asli})
+            teks = f"{len(baris)} dari {len(masuk)} foto diperiksa dengan {pilihan}."
+            berlabel = [b for b in baris if b["_asli"]]
+            if berlabel:
+                benar = sum(b["_asli"] == b["tebakan"] for b in berlabel)
+                teks += f" Tebakan sesuai label asli pada {benar} dari {len(berlabel)} telur contoh."
+            judul.html(kepala_hasil(teks, rekap_html(baris)))
             if baris:
-                unduh.download_button("Unduh hasil (CSV)", pd.DataFrame(baris).to_csv(index=False).encode("utf-8"),
-                                      file_name="hasil_cek_telur.csv", mime="text/csv", type="primary", width="stretch")
+                tabel = pd.DataFrame(baris).drop(columns=["_dicek", "_asli"])
+                unduh.download_button("Unduh hasil (CSV)", tabel.to_csv(index=False).encode("utf-8"),
+                                      file_name="hasil_cek_telur.csv", mime="text/csv", icon=":material/download:",
+                                      key="unduh_csv", width="stretch")

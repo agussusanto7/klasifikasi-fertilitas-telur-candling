@@ -79,6 +79,11 @@ html, body { overflow-x: clip; }
   outline: 2px solid var(--krem); outline-offset: 2px; border-radius: 4px;
 }
 [data-testid="stElementToolbarButton"] button:focus-visible { outline: 3px solid var(--krem); outline-offset: 2px; }
+/* Cincin fokus bawaan (lime 50%) hanya 2,3 sampai 2,7:1 di atas kartu dan pita Performa, jadi diganti garis krem. */
+.st-key-periksa [data-testid="stFileUploaderDropzone"] button:focus-visible, .st-key-unduh_csv button:focus-visible,
+.st-key-performa [data-testid="stExpander"] summary:focus-visible {
+  outline: 3px solid var(--krem); outline-offset: 2px;
+}
 .marmer a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 
 /* Bilah navigasi: melayang di atas hero, lalu menyatu dengan tepi atas saat digulir (.melekat dari bilah.js).
@@ -211,7 +216,14 @@ html, body { overflow-x: clip; }
 .kepala-hasil p { margin: 0.25rem 0 0; color: var(--redup); }
 .stApp .ke-hasil { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
 .stApp .ke-hasil:hover { color: var(--lime-terang); }
-.legenda { margin-top: 0.25rem; }
+/* Rekap per kelas: angka di atas nama kelasnya, urutan baca tetap nama lalu angka. */
+.stApp .rekap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 1.25rem 0 0; padding: 0; }
+.rekap div { display: flex; flex-direction: column-reverse; }
+.rekap dt { font-size: 0.9375rem; color: var(--redup); }
+.rekap dd { margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.st-key-unduh_csv button { min-height: 3rem; }
+/* Rel slider menjorok 6 px dari tepi kolomnya; legenda ikut supaya ujung warnanya tepat di bawah ujung rel. */
+.legenda { margin: 0.25rem 0.375rem 0; }
 .legenda div { height: 10px; border-radius: 2px;
   background: linear-gradient(to right, #00007f, #0000ff, #007fff, #00ffff, #7fff7f, #ffff00, #ff7f00, #ff0000, #7f0000); }
 .legenda p { display: flex; justify-content: space-between; margin: 0.3rem 0 0; font-size: 0.875rem; color: var(--redup); }
@@ -230,7 +242,15 @@ html, body { overflow-x: clip; }
 .peluang .tebakan i { background: var(--lime); }
 .peluang .tebakan dt, .peluang .tebakan dd { font-weight: 700; }
 .vonis h4.ragu { color: var(--redup); }
-.vonis .asli { margin-top: 1.25rem; color: var(--krem); }
+/* Kolom vonis setinggi fotonya, supaya label asli duduk di dasar kartu sejajar keterangan foto. */
+[class*="st-key-hasil_"] [data-testid="stColumn"]:first-child { align-self: stretch; }
+[class*="st-key-hasil_"] [data-testid="stColumn"]:first-child > [data-testid="stVerticalBlock"] { height: 100%; }
+[class*="st-key-hasil_"] [data-testid="stElementContainer"]:has(.vonis) { flex: 1 1 auto; }
+[data-testid="stHtml"]:has(> .vonis) { height: 100%; }
+.vonis { display: flex; flex-direction: column; height: 100%; }
+.vonis .peluang { margin-bottom: 0.5rem; }
+.vonis .asli { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 0.16); color: var(--redup); }
+.vonis .asli strong { color: var(--krem); font-weight: 700; }
 .kosong p { margin: 0.4rem 0 0; color: var(--redup); }
 
 /* Pita marmer */
@@ -264,6 +284,9 @@ html, body { overflow-x: clip; }
 .tabel tbody th { font-weight: 700; }
 .tabel .pilihan th, .tabel .pilihan td { font-weight: 700; }
 .tabel small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--redup); }
+.st-key-performa [data-testid="stExpander"] details { border-radius: 10px; }
+.st-key-performa [data-testid="stExpander"] summary { min-height: 3.5rem; padding-inline: 1.25rem; }
+.st-key-performa [data-testid="stExpander"] summary p { font-size: 1.0625rem; font-weight: 600; }
 
 /* Kaki */
 .kaki { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.75rem clamp(2rem, 6vw, 6rem); }
@@ -319,6 +342,9 @@ html, body { overflow-x: clip; }
 @media (max-width: 640px) {
   [class*="st-key-contoh_"] button { aspect-ratio: 1; }
   .st-key-kurva [data-testid="stColumn"]:last-child { order: -1; }
+  /* Foto dan Grad-CAM tetap berdampingan di HP, supaya keduanya bisa dibandingkan tanpa menggulir. */
+  [class*="st-key-hasil_"] [data-testid="stHorizontalBlock"] { gap: 1.25rem 1rem; }
+  [class*="st-key-hasil_"] [data-testid="stColumn"]:not(:first-child) { flex: 0 1 calc(50% - 0.5rem); min-width: 0; }
 }
 
 /* Layar sentuh: kontrol bawaan Streamlit diberi area ketuk minimal 44 px (WCAG 2.5.5). */
