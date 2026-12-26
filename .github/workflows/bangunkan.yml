@@ -1,0 +1,30 @@
+name: Jaga aplikasi tetap bangun
+
+# Community Cloud menidurkan aplikasi yang 12 jam tanpa pengunjung. Jadwal GitHub bisa terlambat,
+# jadi aplikasi dibuka tiap 6 jam supaya tetap ada kunjungan sebelum batas itu.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  bangunkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Pasang Playwright dan Chromium
+        run: |
+          pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - name: Buka aplikasi
+        run: python scripts/bangunkan.py https://klasifikasi-fertilitas-telur-candling.streamlit.app/
+      - name: Simpan tangkapan layar bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bangunkan-gagal
+          path: bangunkan_gagal.png

@@ -397,9 +397,9 @@ Bila Colab terputus, jalankan Run all lagi: konfigurasi yang sudah selesai dimua
 
 ## 10. Live Demo
 
-Tautan demo ditambahkan di sini setelah aplikasi di-deploy ke Streamlit Community Cloud.
+Aplikasi berjalan di Streamlit Community Cloud: **https://klasifikasi-fertilitas-telur-candling.streamlit.app/**
 
-Aplikasi di Community Cloud tertidur bila lama tidak dibuka. Bila muncul halaman "This app has gone to sleep", klik tombol untuk membangunkannya lalu tunggu sekitar satu menit sampai model termuat.
+Community Cloud menidurkan aplikasi yang 12 jam tidak dibuka. Workflow [bangunkan.yml](.github/workflows/bangunkan.yml) membuka aplikasi dengan browser tiap 6 jam dan mengklik tombol bangunkan bila perlu. Bila tetap muncul halaman "This app has gone to sleep", klik tombolnya lalu tunggu sekitar satu menit sampai model termuat.
 
 ![Hasil pemeriksaan foto contoh di aplikasi](assets/tampilan_hasil.jpg)
 
@@ -415,6 +415,8 @@ klasifikasi-fertilitas-telur-candling/
 ├── README.md
 ├── .streamlit/
 │   └── config.toml         tema dan batas unggahan
+├── .github/workflows/
+│   └── bangunkan.yml       buka aplikasi tiap 6 jam supaya tidak tertidur
 ├── src/                    logika, satu kelas per tanggung jawab
 │   ├── config.py           kelas, ukuran gambar, konfigurasi tuning, letak folder
 │   ├── preprocessing.py    EggCropper: baca foto, potong pada telur, jadikan persegi
@@ -434,7 +436,8 @@ klasifikasi-fertilitas-telur-candling/
 │   ├── metrics/            hasil.csv, tuning.csv, laporan per kelas, versi paket
 │   └── samples/            9 foto contoh dari data uji, dengan atribusi
 ├── scripts/
-│   └── buat_alur.py        buat ulang gambar diagram di halaman Model
+│   ├── buat_alur.py        buat ulang gambar diagram di halaman Model
+│   └── bangunkan.py        buka aplikasi online dan bangunkan bila tertidur
 ├── static/                 CSS, skrip navbar, dan gambar tampilan
 └── assets/                 tangkapan layar untuk README
 ```
