@@ -4,8 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .config import CLASSES, ENSEMBLE, LABEL_ID, MODEL_NAMES, Paths
-from .ensemble import SoftVotingEnsemble
+from .config import CLASSES, LABEL_ID, MODEL_NAMES, Paths
 from .gradcam import GradCAM
 from .model import EggClassifier
 from .preprocessing import EggCropper
@@ -28,9 +27,9 @@ class Prediction:
 
 
 class EggPredictor:
-    """Memuat model dari outputs/models dan menjalankan crop, Grad-CAM, dan ensemble untuk satu foto."""
+    """Memuat model dari outputs/models dan menjalankan crop dan Grad-CAM untuk satu foto."""
 
-    choices = MODEL_NAMES + [ENSEMBLE]
+    choices = list(MODEL_NAMES)
 
     def __init__(self, paths=Paths()):
         self.paths = paths
@@ -45,10 +44,6 @@ class EggPredictor:
         """Isi terbaik.json: model bawaan, konfigurasi terpilih, dan penanda mode uji cepat."""
         return json.loads(self.paths.best_model_info.read_text(encoding="utf-8"))
 
-    @staticmethod
-    def members(choice):
-        return MODEL_NAMES if choice == ENSEMBLE else [choice]
-
     def load(self, name):
         if name not in self._cams:
             self._cams[name] = GradCAM(EggClassifier.from_weights(name, self.paths.weights(name)))
@@ -60,9 +55,5 @@ class EggPredictor:
         if img is None:
             return None
         img, found = self.cropper.crop(img)
-        cams, probs = {}, []
-        for name in self.members(choice):
-            cam, prob = self.load(name).compute(img)
-            cams[name] = cam
-            probs.append(prob)
-        return Prediction(img, found, SoftVotingEnsemble.combine(probs), cams)
+        cam, probs = self.load(choice).compute(img)
+        return Prediction(img, found, probs, {choice: cam})

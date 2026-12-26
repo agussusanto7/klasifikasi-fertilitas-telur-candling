@@ -198,8 +198,8 @@ html, body { overflow-x: clip; }
 /* Kedua panel berdampingan di layar lebar, jadi tautan ke contoh ikut memperlihatkan judul bagiannya. */
 @media (min-width: 861px) { #contoh { scroll-margin-top: calc(var(--jarak-bilah) + 8.75rem); } }
 
-/* Pilihan model sebagai tiga kartu. Area ketuk label dilebarkan ke seluruh kartu. */
-.st-key-pilih_model [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; }
+/* Pilihan model sebagai dua kartu. Area ketuk label dilebarkan ke seluruh kartu. */
+.st-key-pilih_model [role="radiogroup"] { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; width: 100%; }
 .st-key-pilih_model [role="radiogroup"] > div {
   position: relative; height: 100%; margin: 0; padding: 1rem 1.25rem; border: 2px solid rgb(255 255 255 / 0.16); border-radius: 10px;
 }

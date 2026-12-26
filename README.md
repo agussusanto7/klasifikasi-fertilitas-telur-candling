@@ -1,6 +1,6 @@
 # Klasifikasi Fertilitas Telur Ayam dari Citra Candling
 
-Transfer learning MobileNetV2 dan ResNet50, ensemble soft voting, dan Grad-CAM, disajikan lewat aplikasi web Streamlit.
+Transfer learning MobileNetV2 dan ResNet50 dengan Grad-CAM, disajikan lewat aplikasi web Streamlit.
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/release/python-3119/)
 [![TensorFlow 2.22](https://img.shields.io/badge/TensorFlow-2.22-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
@@ -158,9 +158,6 @@ Logit sengaja dipisah dari softmax. Saat model sangat yakin, gradien softmax men
 | Ukuran bobot | 94,9 MB |
 | Prapemrosesan | Urutan kanal BGR, dikurangi rata-rata piksel ImageNet |
 
-### Ensemble (soft voting)
-Peluang tiga kelas dari MobileNetV2 dan ResNet50 dirata-rata, lalu kelas dengan rata-rata tertinggi menjadi tebakan.
-
 ### Strategi pelatihan dua fase
 | Fase | Yang dilatih | Learning rate | Epoch maksimum |
 |---|---|---|---|
@@ -203,9 +200,8 @@ Semua angka disalin dari `outputs/metrics/hasil.csv` dan `outputs/metrics/lapora
 |---|---|---|---|---|---|---|
 | MobileNetV2 | 99,00% | 98,98% | 98,98% | 98,98% | 6 dari 599 | 120 ms |
 | **ResNet50** | **99,67%** | **99,66%** | **99,67%** | **99,66%** | **2 dari 599** | 132 ms |
-| Ensemble | 99,50% | 99,49% | 99,49% | 99,49% | 3 dari 599 | 328 ms |
 
-Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan tanpa GPU. **ResNet50 menjadi model bawaan aplikasi**, dipilih dari akurasi validasi (99,84%). Ensemble punya akurasi validasi yang sama, dan bila seri yang dipilih model dengan bobot lebih kecil.
+Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan tanpa GPU. **ResNet50 menjadi model bawaan aplikasi**, dipilih dari akurasi validasi (99,84%).
 
 ### Performa per kelas
 
@@ -214,23 +210,20 @@ Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan
 |---|---|---|---|
 | MobileNetV2 | 98,44% | 98,95% | 98,69% |
 | ResNet50 | 99,48% | 99,48% | 99,48% |
-| Ensemble | 99,47% | 98,95% | 99,21% |
 
 **Fertil (196 foto uji)**
 | Model | Presisi | Recall | F1 |
 |---|---|---|---|
 | MobileNetV2 | 98,97% | 98,47% | 98,72% |
 | ResNet50 | 99,49% | 100,00% | 99,75% |
-| Ensemble | 98,99% | 100,00% | 99,49% |
 
 **Infertil (212 foto uji)**
 | Model | Presisi | Recall | F1 |
 |---|---|---|---|
 | MobileNetV2 | 99,53% | 99,53% | 99,53% |
 | ResNet50 | 100,00% | 99,53% | 99,76% |
-| Ensemble | 100,00% | 99,53% | 99,76% |
 
-Infertil paling mudah dikenali oleh ketiga pilihan, sedangkan kelas Mati punya F1 terendah di ketiga pilihan.
+Infertil paling mudah dikenali oleh kedua model, sedangkan kelas Mati punya F1 terendah di kedua model.
 
 ### Kurva latih dan validasi
 ![Kurva latih dan validasi MobileNetV2 dan ResNet50](outputs/figures/kurva.png)
@@ -267,11 +260,6 @@ Kesalahan kedua terjadi dengan keyakinan 100%, jadi peringatan "model kurang yak
 
 Empat dari enam kesalahan adalah pertukaran Mati dan Fertil.
 
-### Ensemble
-![Confusion matrix Ensemble](outputs/figures/cm_ensemble.png)
-
-Tiga kesalahan: dua foto Mati ditebak Fertil dan satu Infertil ditebak Mati. Jumlah kesalahan Mati ke Fertil sama dengan MobileNetV2 (dua), sehingga Ensemble tidak lebih akurat daripada ResNet50 sendiri.
-
 ### Grad-CAM
 ![Grad-CAM pada foto uji, benar dan salah](outputs/figures/gradcam.png)
 
@@ -297,7 +285,6 @@ Pada dataset ini crop **tidak menaikkan akurasi**, dan Grad-CAM model tanpa crop
 |---|---|---|---|
 | **MobileNetV2** | Bobot 9,5 MB, sepuluh kali lebih kecil dari ResNet50<br>Akurasi tetap 99,00% | Kesalahan terbanyak (6), sebagian besar Mati dan Fertil tertukar<br>Akurasi turun sesaat saat fine-tuning | Perangkat dengan memori terbatas |
 | **ResNet50** | Akurasi tertinggi (99,67%)<br>Recall Fertil 100%<br>Kurva paling stabil | Bobot 94,9 MB, mendekati batas berkas GitHub 100 MB | Model bawaan aplikasi |
-| **Ensemble** | Recall Fertil 100%<br>Keputusan dari dua model | Tidak lebih akurat dari ResNet50<br>Waktu 328 ms dan bobot total 104,3 MB | Pembanding, untuk melihat apakah dua model sepakat |
 
 Di CPU Colab, selisih waktu MobileNetV2 dan ResNet50 kecil (120 ms dan 132 ms per foto). Keunggulan utama MobileNetV2 ada pada ukuran bobot.
 
@@ -308,10 +295,11 @@ Di CPU Colab, selisih waktu MobileNetV2 dan ResNet50 kecil (120 ms dan 132 ms pe
 **Periksa foto**
 - Unggah beberapa foto sekaligus (JPG atau PNG, maksimal 10 MB per foto) atau ambil foto langsung dengan kamera.
 - Sembilan telur contoh dari data uji, tiga per kelas. Label aslinya ditampilkan, jadi benar atau salahnya tebakan langsung terlihat.
-- Pilih model: MobileNetV2, ResNet50 (bawaan), atau Ensemble.
+- Pilih model: MobileNetV2 atau ResNet50 (bawaan).
 
 **Hasil**
 - Kartu per foto berisi tebakan, peluang tiap kelas, foto setelah crop, dan peta Grad-CAM.
+- Bila foto lebih dari satu, jumlah tebakan per kelas dan jumlah foto yang perlu dicek ulang tampil di atas kartu.
 - Kepekatan warna Grad-CAM bisa diatur, dengan legenda warnanya.
 - Peringatan bila foto hampir hitam atau polos, telur tidak terdeteksi, atau keyakinan model di bawah 70%.
 - Semua hasil bisa diunduh sebagai CSV.
@@ -405,7 +393,6 @@ klasifikasi-fertilitas-telur-candling/
 │   ├── preprocessing.py    EggCropper: baca foto, potong pada telur, jadikan persegi
 │   ├── model.py            EggClassifier: bangun, latih, simpan, prediksi
 │   ├── gradcam.py          GradCAM: peta area yang memengaruhi tebakan
-│   ├── ensemble.py         SoftVotingEnsemble: rata-rata peluang beberapa model
 │   ├── predictor.py        EggPredictor: alur prediksi untuk aplikasi
 │   ├── data.py             CandlingDataset: muat, bagi, audit, augmentasi
 │   ├── trainer.py          Trainer: latihan dua fase dengan checkpoint

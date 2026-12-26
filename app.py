@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-from src.config import CLASSES, ENSEMBLE, LABEL_ID, MODEL_NAMES, Paths
+from src.config import CLASSES, LABEL_ID, MODEL_NAMES, Paths
 
 PATHS = Paths()
 STATIS = PATHS.root / "static"
@@ -25,7 +25,7 @@ st.set_page_config(page_title="Cek Telur Tetas", page_icon=str(STATIS / "telur_i
 st.html(STATIS / "gaya.css")
 st.html(f"<style>.stApp {{ --marmer: url({data_uri('marmer.webp')}); }}</style>")
 
-PILIHAN = MODEL_NAMES + [ENSEMBLE]
+PILIHAN = list(MODEL_NAMES)
 BATAS_YAKIN = 0.7
 REPO = "https://github.com/agussusanto7/klasifikasi-fertilitas-telur-candling"
 KAGGLE = "https://www.kaggle.com/datasets/hlnkmb/chicken-egg-analysis-dataset"
@@ -214,14 +214,16 @@ info = {} if hilang else json.loads(PATHS.best_model_info.read_text(encoding="ut
 terbaik = info["terbaik"] if info.get("terbaik") in PILIHAN else MODEL_NAMES[0]
 berkas_hasil = PATHS.metrics / "hasil.csv"
 hasil_csv = pd.read_csv(berkas_hasil) if berkas_hasil.exists() else None
+if hasil_csv is not None:
+    # hasil.csv dari run lama masih memuat baris Ensemble, yang tidak lagi dipakai aplikasi.
+    hasil_csv = hasil_csv[hasil_csv["Model"].isin(PILIHAN)].reset_index(drop=True)
 berkas_laporan = PATHS.metrics / "laporan_klasifikasi.txt"
 laporan = berkas_laporan.read_text(encoding="utf-8") if berkas_laporan.exists() else ""
 n_uji = jumlah_foto_uji(laporan)
 sampel = {p.stem: p for p in sorted(PATHS.samples.glob("*.jpg"))}
 st.session_state.setdefault("contoh", [])
 
-keterangan = {"MobileNetV2": "Ringan dan cepat", "ResNet50": "Sekitar 10 kali lebih besar",
-              "Ensemble": "Rata-rata peluang kedua model"}
+keterangan = {"MobileNetV2": "Ringan dan cepat", "ResNet50": "Sekitar 10 kali lebih besar"}
 if hasil_csv is not None and {"Ukuran bobot (MB)", "Waktu CPU per foto (ms)"} <= set(hasil_csv.columns):
     for _, r in hasil_csv.iterrows():
         if r["Model"] in keterangan:
@@ -352,7 +354,7 @@ with halaman.container(key="tentang"):
           <h3 class="subjudul">Cara kerja</h3>
           <p>Bagian telur yang paling terang dipotong lalu dijadikan persegi 224×224 piksel, supaya jarak foto seragam.
             Potongan itu diperiksa MobileNetV2 yang ringan atau ResNet50 yang jauh lebih besar, keduanya dilatih dari
-            bobot ImageNet. Pilihan Ensemble merata-ratakan peluang keduanya.</p>
+            bobot ImageNet. Pengguna memilih salah satunya.</p>
           <h3 class="subjudul">Data</h3>
           <p><a href="{KAGGLE}" target="_blank" rel="noopener">Chicken Egg Analysis Dataset</a> di Kaggle, pengunggah
             hlnkmb: 4.275 foto, 1.425 per kelas. Lisensinya tertulis "Unknown", jadi yang disertakan di sini hanya
@@ -367,7 +369,7 @@ with halaman.container(key="performa", gap="large"):
         st.write("Belum ada hasil evaluasi. Jalankan notebooks/UAP_Telur.ipynb lalu ekstrak outputs.zip ke folder "
                  "outputs/. Isi outputs/metrics/hasil.csv akan tampil di sini.")
     else:
-        gambar_cm = {k: PATHS.figures / f"cm_{'ensemble' if k == ENSEMBLE else k}.png" for k in PILIHAN}
+        gambar_cm = {k: PATHS.figures / f"cm_{k}.png" for k in PILIHAN}
         akurasi = float(hasil_csv.loc[hasil_csv["Model"] == terbaik, "Accuracy"].iloc[0])
         skor = f"{round(akurasi * n_uji)} dari {n_uji}" if n_uji else persen(akurasi, 1)
         kiri, kanan = st.columns([1.25, 1], gap="large")
@@ -386,9 +388,9 @@ with halaman.container(key="performa", gap="large"):
             grafik(kanan.container(key="panel_cm"), gambar_cm[terbaik], f"Confusion matrix {terbaik}: {skor} foto uji benar",
                    "Baris adalah label asli, kolom adalah tebakan. Angka di luar diagonal adalah foto yang salah ditebak.")
 
-        st.html('<h3 class="subjudul">Perbandingan ketiga pilihan model</h3>'
+        st.html('<h3 class="subjudul">Perbandingan kedua model</h3>'
                 + tabel_html(tabel_hasil(hasil_csv, n_uji), lambda r: r["Model"] == terbaik)
-                + '<p class="catatan">Ketiganya diuji pada foto yang sama. Waktu diukur di CPU karena aplikasi ini '
+                + '<p class="catatan">Keduanya diuji pada foto yang sama. Waktu diukur di CPU karena aplikasi ini '
                   'berjalan tanpa GPU.</p>')
 
         if (PATHS.figures / "kurva.png").exists():
@@ -402,9 +404,11 @@ with halaman.container(key="performa", gap="large"):
 
         lainnya = [(k, p) for k, p in gambar_cm.items() if k != terbaik and p.exists()]
         if lainnya:
-            teks, *kolom = st.columns([1] + [1.1] * len(lainnya), gap="large", vertical_alignment="center")
+            # Rasio dan kartu sama dengan confusion matrix model bawaan di atas, supaya keduanya sebanding ukurannya.
+            teks, *kolom = st.columns([1.25] + [1] * len(lainnya), gap="large", vertical_alignment="center")
+            kolom = [k.container(key=f"panel_cm_{nama}") for k, (nama, _) in zip(kolom, lainnya)]
             with teks:
-                st.html("""<h3 class="subjudul">Kelas mana yang tertukar pada model lain?</h3>
+                st.html(f"""<h3 class="subjudul">Kelas mana yang tertukar pada {" dan ".join(k for k, _ in lainnya)}?</h3>
                   <p class="antar">Cara membacanya sama: makin banyak angka di luar diagonal, makin sering tertukar.</p>""")
             for k, (nama, p) in zip(kolom, lainnya):
                 grafik(k, p, f"Confusion matrix {nama}")
@@ -465,8 +469,7 @@ if not hilang:
                   <p><span>Sedikit berpengaruh</span><span>Paling berpengaruh</span></p></div>""")
             with st.spinner(f"Memuat model {pilihan}..."):
                 prediktor = muat_prediktor()
-                for nama_model in prediktor.members(pilihan):
-                    prediktor.load(nama_model)
+                prediktor.load(pilihan)
             baris = []
             for nomor, (nama, data, asli) in enumerate(masuk):
                 with st.spinner(f"Memeriksa {nama}..."):

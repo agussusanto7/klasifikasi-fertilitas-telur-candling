@@ -21,17 +21,5 @@ ResNet50
    macro avg     0.9966    0.9967    0.9966       599
 weighted avg     0.9967    0.9967    0.9967       599
 
-
-Ensemble
-              precision    recall  f1-score   support
-
-        dead     0.9947    0.9895    0.9921       191
-     fertile     0.9899    1.0000    0.9949       196
-   infertile     1.0000    0.9953    0.9976       212
-
-    accuracy                         0.9950       599
-   macro avg     0.9949    0.9949    0.9949       599
-weighted avg     0.9950    0.9950    0.9950       599
-
 Audit ukuran foto: regresi logistik dari lebar, tinggi, dan rasio foto asli, akurasi uji 0.6311 (acak 0.3333)
 Ablasi crop: MobileNetV2 konfigurasi A, akurasi uji dengan crop 0.9900, tanpa crop 0.9950
