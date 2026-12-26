@@ -8,11 +8,12 @@
 | `telur_infertil.webp` | Potongan telur dari foto dataset `infertile.infertile-724`, dicerminkan supaya arahnya sama dengan dua telur lain | Mengikuti dataset |
 | `telur_mati.webp` | Potongan telur dari foto dataset `dead.dead-878` | Mengikuti dataset |
 | `contoh/*.webp` | Potongan 224×224 dari foto di `outputs/samples`, sama dengan yang dilihat model | Mengikuti dataset |
+| `alur/*.webp` | Foto contoh `outputs/samples/mati_3.jpg`: utuh, setelah dipotong, dan peta Grad-CAM kedua model. Dibuat `scripts/buat_alur.py` | Mengikuti dataset |
 
 Keempat potongan telur berasal dari folder `training` di dataset dan hanya untuk ilustrasi. Telur contoh yang bisa diperiksa berasal dari
 data uji, nama aslinya ada di `outputs/samples/SUMBER.md`.
 
-`app.py` menanam semua gambar ini ke halaman sebagai data URI, jadi server tidak perlu menyajikan folder `static/`.
+`data_uri()` di `tampilan.py` menanam semua gambar ini ke halaman sebagai data URI, jadi server tidak perlu menyajikan folder `static/`.
 
 Foto ayam mentah dan poster potongan daging di file Figma itu tidak dipakai. Isinya tidak cocok dengan telur tetas, dan
 nama lapisannya menunjuk ke iStock, Pngtree, dan FavPNG, jadi belum tentu ikut lisensi CC BY 4.0.

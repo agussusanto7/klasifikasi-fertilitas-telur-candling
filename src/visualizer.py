@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import ConfusionMatrixDisplay
 
-from .config import CLASSES, LABEL_ID
+from .config import CLASSES, ENSEMBLE, LABEL_ID
 from .gradcam import GradCAM
 
 
@@ -58,7 +58,7 @@ class Visualizer:
         a.set_xlabel("Tebakan model")
         a.set_ylabel("Label asli")
         a.set_title(f"{name}: {np.trace(cm)} dari {cm.sum()} benar")
-        self._save(fig, f"cm_{name}.png", dpi=120)
+        self._save(fig, f"cm_{'ensemble' if name == ENSEMBLE else name}.png", dpi=120)
 
     def training_curves(self, histories, chosen):
         """histories: nama model -> meta dari Trainer.train. chosen: nama model -> kode konfigurasi."""

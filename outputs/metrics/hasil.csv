@@ -1,3 +1,4 @@
 Model,Accuracy,F1 (macro),Precision (macro),Recall (macro),Val accuracy,Parameter,Ukuran bobot (MB),Waktu CPU per foto (ms)
 MobileNetV2,0.99,0.9898,0.9898,0.9898,0.9951,2261827,9.4776,119.7342
 ResNet50,0.9967,0.9966,0.9966,0.9967,0.9984,23593859,94.8621,131.9332
+Ensemble,0.995,0.9949,0.9949,0.9949,0.9984,25855686,104.3397,327.8092

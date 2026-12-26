@@ -1,0 +1,25 @@
+{
+  "contoh": "mati_3",
+  "ukuran": [
+    416,
+    416
+  ],
+  "tebakan": "Mati",
+  "peluang": {
+    "MobileNetV2": {
+      "Mati": 0.999199,
+      "Fertil": 0.000191,
+      "Infertil": 0.00061
+    },
+    "ResNet50": {
+      "Mati": 0.999999,
+      "Fertil": 1e-06,
+      "Infertil": 0.0
+    },
+    "Ensemble": {
+      "Mati": 0.999599,
+      "Fertil": 9.6e-05,
+      "Infertil": 0.000305
+    }
+  }
+}

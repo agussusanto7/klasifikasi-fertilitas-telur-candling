@@ -26,8 +26,9 @@ pyproject.toml
 pdm.lock
 .pdm-python
 
-# Rahasia Streamlit, bila suatu saat dipakai.
+# Rahasia, bila suatu saat dipakai.
 .streamlit/secrets.toml
+.env
 
 # Editor dan sistem operasi.
 .vscode/

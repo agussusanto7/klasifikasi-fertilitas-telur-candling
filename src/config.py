@@ -5,6 +5,7 @@ from pathlib import Path
 CLASSES = ["dead", "fertile", "infertile"]
 LABEL_ID = {"dead": "Mati", "fertile": "Fertil", "infertile": "Infertil"}
 MODEL_NAMES = ["MobileNetV2", "ResNet50"]
+ENSEMBLE = "Ensemble"
 IMAGE_SIZE = 224
 SEED = 42
 

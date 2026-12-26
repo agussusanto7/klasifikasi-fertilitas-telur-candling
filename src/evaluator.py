@@ -10,7 +10,7 @@ from .config import CLASSES
 
 
 class Evaluator:
-    """Kumpulkan metrik tiap model ke satu tabel, yang disimpan sebagai hasil.csv."""
+    """Kumpulkan metrik tiap model dan ensemble ke satu tabel, yang disimpan sebagai hasil.csv."""
 
     def __init__(self, y_test, y_val):
         self.y_test = y_test
@@ -50,15 +50,17 @@ class Evaluator:
         return "\n\n".join(self.reports) + "".join(f"\n{note}" for note in notes) + "\n"
 
     @staticmethod
-    def cpu_time_ms(classifier, images, n=20):
-        """Rata-rata milidetik per foto di CPU.
+    def cpu_time_ms(classifiers, images, n=20):
+        """Rata-rata milidetik per foto di CPU. Beberapa model sekaligus berarti waktu ensemble.
 
         Model perlu dibangun di dalam tf.device("/CPU:0") agar bobotnya memang berada di CPU.
         """
         sample = images[:n]
         with tf.device("/CPU:0"):
-            classifier.predict_proba(sample[:1])  # pemanasan, supaya waktu kompilasi tidak ikut terhitung
+            for clf in classifiers:
+                clf.predict_proba(sample[:1])  # pemanasan, supaya waktu kompilasi tidak ikut terhitung
             start = time.perf_counter()
             for i in range(len(sample)):
-                classifier.predict_proba(sample[i:i + 1])
+                for clf in classifiers:
+                    clf.predict_proba(sample[i:i + 1])
         return (time.perf_counter() - start) / len(sample) * 1000

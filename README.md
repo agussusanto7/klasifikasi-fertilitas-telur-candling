@@ -1,6 +1,6 @@
 # Klasifikasi Fertilitas Telur Ayam dari Citra Candling
 
-Transfer learning MobileNetV2 dan ResNet50 dengan Grad-CAM, disajikan lewat aplikasi web Streamlit.
+Transfer learning MobileNetV2 dan ResNet50, ensemble soft voting, dan Grad-CAM, disajikan lewat aplikasi web Streamlit.
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/release/python-3119/)
 [![TensorFlow 2.22](https://img.shields.io/badge/TensorFlow-2.22-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
@@ -13,6 +13,7 @@ Transfer learning MobileNetV2 dan ResNet50 dengan Grad-CAM, disajikan lewat apli
 |---|---|
 | Kelas | 3 (Mati, Fertil, Infertil) |
 | Foto asli | 4.275 (1.425 per kelas) |
+| Total setelah augmentasi | 5.400 (tambahan 1.125 foto, hanya di data latih) |
 | Foto uji | 599 |
 | Akurasi terbaik | 99,67% (ResNet50, 2 salah dari 599) |
 | F1 makro terbaik | 99,66% (ResNet50) |
@@ -158,6 +159,9 @@ Logit sengaja dipisah dari softmax. Saat model sangat yakin, gradien softmax men
 | Ukuran bobot | 94,9 MB |
 | Prapemrosesan | Urutan kanal BGR, dikurangi rata-rata piksel ImageNet |
 
+### Ensemble (soft voting)
+Peluang tiga kelas dari MobileNetV2 dan ResNet50 dirata-rata, lalu kelas dengan rata-rata tertinggi menjadi tebakan.
+
 ### Strategi pelatihan dua fase
 | Fase | Yang dilatih | Learning rate | Epoch maksimum |
 |---|---|---|---|
@@ -200,8 +204,9 @@ Semua angka disalin dari `outputs/metrics/hasil.csv` dan `outputs/metrics/lapora
 |---|---|---|---|---|---|---|
 | MobileNetV2 | 99,00% | 98,98% | 98,98% | 98,98% | 6 dari 599 | 120 ms |
 | **ResNet50** | **99,67%** | **99,66%** | **99,67%** | **99,66%** | **2 dari 599** | 132 ms |
+| Ensemble | 99,50% | 99,49% | 99,49% | 99,49% | 3 dari 599 | 328 ms |
 
-Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan tanpa GPU. **ResNet50 menjadi model bawaan aplikasi**, dipilih dari akurasi validasi (99,84%).
+Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan tanpa GPU. **ResNet50 menjadi model bawaan aplikasi**, dipilih dari akurasi validasi (99,84%). Ensemble punya akurasi validasi yang sama, dan bila seri yang dipilih model dengan bobot lebih kecil.
 
 ### Performa per kelas
 
@@ -210,20 +215,23 @@ Waktu CPU diukur di CPU Colab, satu foto per panggilan, karena aplikasi berjalan
 |---|---|---|---|
 | MobileNetV2 | 98,44% | 98,95% | 98,69% |
 | ResNet50 | 99,48% | 99,48% | 99,48% |
+| Ensemble | 99,47% | 98,95% | 99,21% |
 
 **Fertil (196 foto uji)**
 | Model | Presisi | Recall | F1 |
 |---|---|---|---|
 | MobileNetV2 | 98,97% | 98,47% | 98,72% |
 | ResNet50 | 99,49% | 100,00% | 99,75% |
+| Ensemble | 98,99% | 100,00% | 99,49% |
 
 **Infertil (212 foto uji)**
 | Model | Presisi | Recall | F1 |
 |---|---|---|---|
 | MobileNetV2 | 99,53% | 99,53% | 99,53% |
 | ResNet50 | 100,00% | 99,53% | 99,76% |
+| Ensemble | 100,00% | 99,53% | 99,76% |
 
-Infertil paling mudah dikenali oleh kedua model, sedangkan kelas Mati punya F1 terendah di kedua model.
+Infertil paling mudah dikenali oleh ketiga pilihan, sedangkan kelas Mati punya F1 terendah di ketiga pilihan.
 
 ### Kurva latih dan validasi
 ![Kurva latih dan validasi MobileNetV2 dan ResNet50](outputs/figures/kurva.png)
@@ -246,7 +254,7 @@ Infertil paling mudah dikenali oleh kedua model, sedangkan kelas Mati punya F1 t
 
 ![Foto uji yang salah ditebak ResNet50](outputs/figures/salah_tebak.png)
 
-Kesalahan kedua terjadi dengan keyakinan 100%, jadi peringatan "model kurang yakin" di aplikasi (ambang 70%) tidak menangkap semua kesalahan.
+Keduanya terjadi dengan keyakinan di atas 70%, jadi peringatan "model kurang yakin" di aplikasi tidak menangkap satu pun dari dua kesalahan ini.
 
 ### MobileNetV2
 ![Confusion matrix MobileNetV2](outputs/figures/cm_MobileNetV2.png)
@@ -259,6 +267,11 @@ Kesalahan kedua terjadi dengan keyakinan 100%, jadi peringatan "model kurang yak
 | Infertil | Mati | 1 |
 
 Empat dari enam kesalahan adalah pertukaran Mati dan Fertil.
+
+### Ensemble
+![Confusion matrix Ensemble](outputs/figures/cm_ensemble.png)
+
+Tiga kesalahan: dua foto Mati ditebak Fertil dan satu Infertil ditebak Mati. Jumlah kesalahan Mati ke Fertil sama dengan MobileNetV2 (dua), sehingga Ensemble tidak lebih akurat daripada ResNet50 sendiri.
 
 ### Grad-CAM
 ![Grad-CAM pada foto uji, benar dan salah](outputs/figures/gradcam.png)
@@ -285,6 +298,7 @@ Pada dataset ini crop **tidak menaikkan akurasi**, dan Grad-CAM model tanpa crop
 |---|---|---|---|
 | **MobileNetV2** | Bobot 9,5 MB, sepuluh kali lebih kecil dari ResNet50<br>Akurasi tetap 99,00% | Kesalahan terbanyak (6), sebagian besar Mati dan Fertil tertukar<br>Akurasi turun sesaat saat fine-tuning | Perangkat dengan memori terbatas |
 | **ResNet50** | Akurasi tertinggi (99,67%)<br>Recall Fertil 100%<br>Kurva paling stabil | Bobot 94,9 MB, mendekati batas berkas GitHub 100 MB | Model bawaan aplikasi |
+| **Ensemble** | Recall Fertil 100%<br>Keputusan dari dua model | Tidak lebih akurat dari ResNet50<br>Waktu 328 ms dan bobot total 104,3 MB | Pembanding, untuk melihat apakah dua model sepakat |
 
 Di CPU Colab, selisih waktu MobileNetV2 dan ResNet50 kecil (120 ms dan 132 ms per foto). Keunggulan utama MobileNetV2 ada pada ukuran bobot.
 
@@ -292,21 +306,31 @@ Di CPU Colab, selisih waktu MobileNetV2 dan ResNet50 kecil (120 ms dan 132 ms pe
 
 ## 7. Fitur Aplikasi
 
-**Periksa foto**
+Aplikasi terdiri dari lima halaman. Foto dan model yang dipilih tetap tersimpan saat berpindah halaman.
+
+**Beranda**
+- Judul proyek, model yang dipakai, dan fakta singkatnya: tugas, jumlah data, kelas, dan akurasi uji.
+- Ciri ketiga kondisi telur dan hasil uji ketiga pilihan model. Satu telur kecil mewakili satu foto uji, yang padam salah ditebak.
+
+**Periksa**
 - Unggah beberapa foto sekaligus (JPG atau PNG, maksimal 10 MB per foto) atau ambil foto langsung dengan kamera.
 - Sembilan telur contoh dari data uji, tiga per kelas. Label aslinya ditampilkan, jadi benar atau salahnya tebakan langsung terlihat.
-- Pilih model: MobileNetV2 atau ResNet50 (bawaan).
-
-**Hasil**
-- Kartu per foto berisi tebakan, peluang tiap kelas, foto setelah crop, dan peta Grad-CAM.
+- Pilih model: MobileNetV2, ResNet50 (bawaan), atau Ensemble (ResNet50 + MobileNetV2).
+- Kartu per foto berisi tebakan, peluang tiap kelas, foto setelah crop, dan peta Grad-CAM dengan kepekatan warna yang bisa diatur.
+- Kartu Ensemble juga memuat peluang dari tiap model, rata-ratanya, dan keterangan apakah kedua model sepakat.
+- Peringatan bila kedua model berbeda pendapat, keyakinan di bawah 70%, telur tidak terdeteksi, atau foto hampir hitam atau polos.
 - Bila foto lebih dari satu, jumlah tebakan per kelas dan jumlah foto yang perlu dicek ulang tampil di atas kartu.
-- Kepekatan warna Grad-CAM bisa diatur, dengan legenda warnanya.
-- Peringatan bila foto hampir hitam atau polos, telur tidak terdeteksi, atau keyakinan model di bawah 70%.
 - Semua hasil bisa diunduh sebagai CSV.
 
-**Tentang dan Performa**
-- Penjelasan ketiga kelas, cara kerja, data, dan kapan hasilnya tidak bisa dipegang.
-- Tabel perbandingan model, kurva latih, confusion matrix, konfigurasi tuning, Grad-CAM, dan laporan per kelas.
+**Model**
+- Perjalanan satu foto dari aslinya sampai menjadi tebakan Ensemble, dengan gambar dan angka asli.
+- Perbandingan kegunaan, ukuran, dan waktu hitung ketiga pilihan, pembagian data, dua fase latihan, dan konfigurasi tuning.
+
+**Evaluasi**
+- Metrik pada data uji, laporan per kelas dan confusion matrix untuk model yang dipilih, kurva latih, dan galeri gambar dari notebook.
+
+**Tentang**
+- Alasan proyek, kapan hasilnya tidak bisa dipegang, perlakuan data, dan rujukan.
 
 ---
 
@@ -354,9 +378,9 @@ streamlit run app.py
 Aplikasi terbuka di `http://localhost:8501`. Hentikan dengan Ctrl+C di terminal.
 
 ### Memakai aplikasi
-1. Buka bagian **Periksa**, lalu unggah foto candling, ambil foto dengan kamera, atau pilih telur contoh.
-2. Pilih model yang memeriksa. ResNet50 sudah terpilih sebagai bawaan.
-3. Baca kartu hasil di bawahnya. Geser slider untuk mengatur kepekatan warna Grad-CAM.
+1. Buka halaman **Periksa**, lalu unggah foto candling, ambil foto dengan kamera, atau pilih telur contoh.
+2. Pilih model yang memeriksa. ResNet50 sudah terpilih sebagai bawaan. Pilih Ensemble untuk melihat pendapat kedua model sekaligus.
+3. Baca kartu hasil di bawah pilihan model. Geser slider untuk mengatur kepekatan warna Grad-CAM.
 4. Klik **Unduh hasil (CSV)** untuk menyimpan semua hasil.
 
 ### Melatih ulang di Google Colab
@@ -365,6 +389,7 @@ Notebook berdiri sendiri: sel `%%writefile` di dalamnya menulis ulang kode `src/
 2. Buka `notebooks/UAP_Telur.ipynb` di Google Colab (lewat tombol **Buka di Colab** di atas, atau File > Upload notebook).
 3. Pilih Runtime > Change runtime type > **T4 GPU**, lalu Runtime > Run all.
 4. Di akhir, `outputs.zip` terunduh otomatis. Ekstrak isinya ke folder `outputs/`, lalu simpan notebook yang sudah berisi output sebagai `notebooks/UAP_Telur.ipynb`.
+5. Jalankan `python scripts/buat_alur.py` supaya diagram di halaman Model memakai bobot yang baru.
 
 Bila Colab terputus, jalankan Run all lagi: konfigurasi yang sudah selesai dimuat dari checkpoint di Drive. Bila kode di `src/` diubah, ubah juga sel `%%writefile` yang bersangkutan di notebook.
 
@@ -383,7 +408,9 @@ Aplikasi di Community Cloud tertidur bila lama tidak dibuka. Bila muncul halaman
 ## 11. Struktur Proyek
 ```text
 klasifikasi-fertilitas-telur-candling/
-├── app.py                  aplikasi Streamlit (tampilan)
+├── app.py                  pintu masuk Streamlit: navigasi dan kaki halaman
+├── tampilan.py             fungsi bersama semua halaman: baca hasil uji, tabel, gambar
+├── halaman/                beranda, periksa, model, evaluasi, tentang
 ├── requirements.txt        versi paket untuk aplikasi
 ├── README.md
 ├── .streamlit/
@@ -393,6 +420,7 @@ klasifikasi-fertilitas-telur-candling/
 │   ├── preprocessing.py    EggCropper: baca foto, potong pada telur, jadikan persegi
 │   ├── model.py            EggClassifier: bangun, latih, simpan, prediksi
 │   ├── gradcam.py          GradCAM: peta area yang memengaruhi tebakan
+│   ├── ensemble.py         SoftVotingEnsemble: rata-rata peluang beberapa model
 │   ├── predictor.py        EggPredictor: alur prediksi untuk aplikasi
 │   ├── data.py             CandlingDataset: muat, bagi, audit, augmentasi
 │   ├── trainer.py          Trainer: latihan dua fase dengan checkpoint
@@ -405,6 +433,8 @@ klasifikasi-fertilitas-telur-candling/
 │   ├── figures/            kurva, confusion matrix, Grad-CAM, ablasi
 │   ├── metrics/            hasil.csv, tuning.csv, laporan per kelas, versi paket
 │   └── samples/            9 foto contoh dari data uji, dengan atribusi
+├── scripts/
+│   └── buat_alur.py        buat ulang gambar diagram di halaman Model
 ├── static/                 CSS, skrip navbar, dan gambar tampilan
 └── assets/                 tangkapan layar untuk README
 ```
